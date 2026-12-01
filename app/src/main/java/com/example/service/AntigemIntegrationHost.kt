@@ -16,33 +16,40 @@ import ai.antigem.data.notes.NotesRepository
 import ai.antigem.data.remote.AndroidLocalBridgeServer
 import ai.antigem.ui.chat.ChatViewModel
 import ai.antigem.ui.chat.ChatViewModelHolder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Boots and holds `:antigem`'s real Agent, Terminal, IDE, Browser, Notes, Files,
- * and Bridge runtime inside AI-Duber (`com.aistudio.archerai.hudx9q`) without
+ * and Bridge runtime inside AI-Duber (`ai.aiduber`) without
  * needing to launch a separate activity.
  */
 object AntigemIntegrationHost {
 
     private val initialized = AtomicBoolean(false)
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun ensureInitialized(context: Context): ChatViewModel {
         val app = context.applicationContext as Application
         val chatVm = ChatViewModelHolder.get(app)
         if (initialized.compareAndSet(false, true)) {
-            runCatching { JarvisPreferences.init(app) }
-            runCatching { GlobalContext.init(app) }
-            runCatching { AgentMemory.init(app) }
-            runCatching { EgmManager.init(app) }
-            runCatching { LocalTerminalBridge.instance.init(app) }
-            runCatching { NotesRepository.init(app) }
-            runCatching { ExplorerPrefs.init(app) }
-            runCatching { NetcapFeature.init(app) }
-            runCatching { AndroidLocalBridgeServer.instance.start(app) }
-            runCatching { JarvisController.attach(app, chatVm) }
-            runCatching { ChatCompletionMonitor.start(app, chatVm) }
-            runCatching { MemorySync.start(chatVm) }
+            ioScope.launch {
+                runCatching { JarvisPreferences.init(app) }
+                runCatching { GlobalContext.init(app) }
+                runCatching { AgentMemory.init(app) }
+                runCatching { EgmManager.init(app) }
+                runCatching { LocalTerminalBridge.instance.init(app) }
+                runCatching { NotesRepository.init(app) }
+                runCatching { ExplorerPrefs.init(app) }
+                runCatching { NetcapFeature.init(app) }
+                runCatching { AndroidLocalBridgeServer.instance.start(app) }
+                runCatching { JarvisController.attach(app, chatVm) }
+                runCatching { ChatCompletionMonitor.start(app, chatVm) }
+                runCatching { MemorySync.start(chatVm) }
+            }
         }
         return chatVm
     }

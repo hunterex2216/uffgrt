@@ -120,7 +120,14 @@ class LiveKeepAliveService : Service() {
         const val ACTION_STOP = "com.example.service.LIVE_STOP"
 
         fun start(ctx: Context) {
-            try { ContextCompat.startForegroundService(ctx, Intent(ctx, LiveKeepAliveService::class.java)) } catch (_: Exception) {}
+            val intent = Intent(ctx, LiveKeepAliveService::class.java)
+            try {
+                ctx.startService(intent)
+            } catch (_: Exception) {
+                try {
+                    ContextCompat.startForegroundService(ctx, intent)
+                } catch (_: Exception) {}
+            }
         }
         fun stop(ctx: Context) {
             try { ctx.stopService(Intent(ctx, LiveKeepAliveService::class.java)) } catch (_: Exception) {}
