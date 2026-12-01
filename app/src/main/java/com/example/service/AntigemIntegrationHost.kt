@@ -49,6 +49,7 @@ object AntigemIntegrationHost {
                 runCatching { JarvisController.attach(app, chatVm) }
                 runCatching { ChatCompletionMonitor.start(app, chatVm) }
                 runCatching { MemorySync.start(chatVm) }
+                runCatching { AntigemVoiceAgentBridge.startJarvisVoiceLoop(app, chatVm) }
             }
         }
         return chatVm

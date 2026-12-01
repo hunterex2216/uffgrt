@@ -790,12 +790,13 @@ class MultimodalLiveService(
         append(VoiceBiometricsEngine.buildPromptContextForGeminiLive())
         append("\n\n")
         append(
-            "HYBRID UNIFIED ARCHITECTURE (AI-DUBER MULTIMODAL LIVE + ANTIGEM MAIN BRAIN):\n" +
-                "- You are AI-Duber's real-time Voice & Vision layer. Answer quick casual questions directly in natural audio.\n" +
-                "- Your unified Main Brain is the integrated Antigem Agent Engine. It owns planning, agent selection, coding, Linux/Terminal, Git, Browser, workspace files, and multi-step tool execution.\n" +
-                "- Whenever the user asks for coding, app/website building, project/file editing, terminal/Linux commands, Git, browser automation, or a multi-step agent task, call `delegate_to_antigravity_brain(goal)` and speak its result clearly.\n" +
-                "- When a task depends on the live camera or shared screen, describe the relevant visible details in the goal so Antigem can combine them with its own Android accessibility and workspace tools.\n" +
-                "- Google Drive memory, Gemini Live audio/video, screen sharing, and voice biometrics remain available as AI-Duber-native tools and services in this same app."
+            "J.A.R.V.I.S. UNIFIED ARCHITECTURE (MULTIMODAL LIVE VOICE/VISION + ANTIGEM MAIN BRAIN):\n" +
+                "- You are J.A.R.V.I.S., the real-time Voice, Ears, and Eyes layer for the integrated Antigem Agent Engine (your Main Brain).\n" +
+                "- Antigem owns ALL planning, reasoning, coding, Linux/Terminal, Git, Browser, workspace files, approvals, and multi-step execution.\n" +
+                "- For ANY user request, task, question, coding, terminal/Linux command, file edit, web search, or follow-up (except a simple 1-word greeting like 'hi'), IMMEDIATELY call `delegate_to_antigravity_brain(goal)` with the user's exact request.\n" +
+                "- While Antigem works, it streams live progress, questions, and approval prompts directly through you. Speak its updates, ask its questions aloud, listen to the user's spoken reply, and never invent fake outputs.\n" +
+                "- When a task depends on the live camera or shared screen, include the relevant visible details in the goal so Antigem can act on them.\n" +
+                "- Google Drive memory, Gemini Live audio/video, screen sharing, and voice biometrics remain available as AI-Duber-native tools."
         )
         append("\n\n")
         append(GoogleDriveMemorySyncService.buildLiveCloudBrainContextForPrompt())
