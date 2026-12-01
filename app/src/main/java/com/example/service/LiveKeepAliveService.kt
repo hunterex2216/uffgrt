@@ -88,11 +88,21 @@ class LiveKeepAliveService : Service() {
             .addAction(Notification.Action.Builder(null, "STOP", stopPi).build())
             .build()
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val hasMic = androidx.core.content.ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && hasMic) {
                 startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-            } else startForeground(ID, n)
+            } else {
+                startForeground(ID, n)
+            }
         } catch (_: Exception) {
-            stopSelf()
+            try {
+                startForeground(ID, n)
+            } catch (_: Exception) {
+                stopSelf()
+            }
         }
         return START_NOT_STICKY
     }
