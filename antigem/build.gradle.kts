@@ -116,7 +116,13 @@ val nativeAssets = layout.buildDirectory.dir("generated/antigem-native-assets")
 
 if (hasNativeToolchain) {
     val bridgeOutFile = bridgeRaw.get().asFile
+    // pkg/buildinfo embeds version.json (//go:embed), so copy the app's version file next to it before `go build`.
+    val syncBridgeVersion = tasks.register<Copy>("syncAntigemBridgeVersion") {
+        from(layout.projectDirectory.file("version.json"))
+        into(rootProject.file("agy_ide_bridge/pkg/buildinfo"))
+    }
     val buildBridge = tasks.register<Exec>("buildAntigemBridge") {
+        dependsOn(syncBridgeVersion)
         workingDir(rootProject.file("agy_ide_bridge"))
         environment("GOOS", "android")
         environment("GOARCH", "arm64")
