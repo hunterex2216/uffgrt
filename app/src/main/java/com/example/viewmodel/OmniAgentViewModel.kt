@@ -2899,7 +2899,17 @@ class OmniAgentViewModel(application: Application) : AndroidViewModel(applicatio
         // the voice / listening / camera / screen interface; Antigem plans and executes the task.
         if (com.example.service.AntigemVoiceAgentBridge.shouldRoute(rawTrimmed)) {
             viewModelScope.launch {
-                val answer = com.example.service.AntigemVoiceAgentBridge.ask(getApplication(), rawTrimmed)
+                val answer = com.example.service.AntigemVoiceAgentBridge.ask(
+                    context = getApplication(),
+                    prompt = rawTrimmed,
+                    onLiveUpdate = { liveChunk ->
+                        _liveArcherReply.value = liveChunk
+                        com.example.service.MultimodalAgentBridge.speakViaMultimodal(
+                            message = liveChunk,
+                            keepListeningOpen = true
+                        )
+                    }
+                )
                 _liveArcherReply.value = answer
                 voiceBridge.speak(answer) // updates the AI-Duber transcript / voice HUD state
                 com.example.service.MultimodalAgentBridge.speakViaMultimodal(answer) // actual Gemini Live native voice output

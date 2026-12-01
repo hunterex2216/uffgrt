@@ -1830,7 +1830,21 @@ class MultimodalLiveService(
                         when (toolName) {
                             "delegate_to_antigravity_brain" -> {
                                 val goal = args.optString("goal", "").trim()
-                                if (goal.isBlank()) "Please provide a task goal." else AntigemVoiceAgentBridge.ask(context, goal)
+                                if (goal.isBlank()) {
+                                    "Please provide a task goal."
+                                } else {
+                                    AntigemVoiceAgentBridge.ask(
+                                        context = context,
+                                        prompt = goal,
+                                        onLiveUpdate = { liveChunk ->
+                                            recordLiveToolExecution("Agent: ${liveChunk.take(50)}")
+                                            MultimodalAgentBridge.speakViaMultimodal(
+                                                message = liveChunk,
+                                                keepListeningOpen = true
+                                            )
+                                        }
+                                    )
+                                }
                             }
                             "phone_action" -> toolCallHandler?.invoke(tag) ?: "no handler"
                             else -> namedToolHandler?.invoke(toolName, args) ?: "no handler"

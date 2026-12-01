@@ -5,6 +5,7 @@ import android.content.Context
 import ai.antigem.domain.model.AgentKind
 import ai.antigem.domain.model.MessageRole
 import ai.antigem.domain.model.McpServerSpec
+import ai.antigem.domain.model.ToolType
 import ai.antigem.ui.chat.ChatViewModel
 import ai.antigem.ui.chat.ChatViewModelHolder
 import kotlinx.coroutines.Dispatchers
@@ -18,9 +19,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Routes tool-heavy voice requests from AI-Duber's Gemini Live assistant into Antigem's real agent runtime.
  * Gemini Live remains the voice/camera/screen interface; Antigem owns planning, agent selection and tool execution.
+ *
+ * Streams live tool & text progress updates via [onLiveUpdate] while the agent is actively working so
+ * Multimodal Live can narrate what the agent is doing in real time instead of waiting until completion.
  */
 object AntigemVoiceAgentBridge {
     private const val RESPONSE_TIMEOUT_MS = 5 * 60_000L
+    private const val LIVE_UPDATE_MIN_INTERVAL_MS = 3_500L
     @Volatile private var aiDuberMcpConfigured = false
 
     fun shouldRoute(prompt: String): Boolean {
@@ -29,13 +34,17 @@ object AntigemVoiceAgentBridge {
             "agent ", "terminal", "coding", "code", "github", "git ", "browser", "website", "web site",
             "project", "script", "command", "linux", "ubuntu", "install package", "run command", "open code",
             "টার্মিনাল", "কোড", "কোডিং", "ফাইল", "ফোল্ডার", "ওয়েবসাইট", "ওয়েবসাইট", "ব্রাউজার",
-            "গিটহাব", "প্রজেক্ট", "প্রজেক্ট", "স্ক্রিপ্ট", "কমান্ড", "লিনাক্স", "উবুন্টু", "এজেন্ট",
-            "সার্ভার", "ডাটাবেস", "ডাটাবেজ", "অ্যাপ তৈরি", "অ্যাপ বানাও", "অ্যাপ বানিয়ে", "কোড রান"
+            "গিটহাব", "প্রজেক্ট", "স্ক্রিপ্ট", "কমান্ড", "লিনাক্স", "উবুন্টু", "এজেন্ট",
+            "সার্ভার", "ডাটাবেস", "অ্যাপ তৈরি", "অ্যাপ বানাও", "অ্যাপ বানিয়ে", "কোড রান"
         )
         return markers.any(p::contains)
     }
 
-    suspend fun ask(context: Context, prompt: String): String {
+    suspend fun ask(
+        context: Context,
+        prompt: String,
+        onLiveUpdate: ((String) -> Unit)? = null
+    ): String {
         val application = context.applicationContext as? Application
             ?: return "Antigem Agent চালু করা যায়নি: Android Application context পাওয়া যায়নি।"
 
@@ -55,7 +64,6 @@ object AntigemVoiceAgentBridge {
             withTimeout(RESPONSE_TIMEOUT_MS) {
                 val vm = withContext(Dispatchers.Main) {
                     ChatViewModelHolder.get(application).also { model ->
-                        // Finalize Antigem's default AGY agent selection on first launch so its runtime can start.
                         if (!model.hasChosenAgents.value) model.applyAgents(model.enabledAgents.value)
                         if (model.currentConversation.value == null) model.startNewChat(AgentKind.AGY)
                         ai.antigem.data.local.LocalServerManager.autoStartOnAppLaunch(application)
@@ -82,14 +90,53 @@ object AntigemVoiceAgentBridge {
                 }
                 withContext(Dispatchers.Main) { vm.sendMessage(routedPrompt) }
 
+                val spokenToolIds = mutableSetOf<String>()
+                var spokenContentLen = 0
+                var lastSpokenAtMs = 0L
+
                 val answer = combine(vm.messages, vm.isCurrentChatActivelyRunning) { messages, running ->
                     val latest = messages.lastOrNull {
                         it.conversationId == conversationId &&
                             it.role == MessageRole.ASSISTANT &&
-                            it.id !in previousIds &&
-                            it.content.isNotBlank()
+                            it.id !in previousIds
                     }
-                    if (!running && latest != null && !latest.isStreaming) latest.content.trim() else null
+
+                    if (onLiveUpdate != null && latest != null && (running || latest.isStreaming)) {
+                        val now = System.currentTimeMillis()
+                        if (now - lastSpokenAtMs >= LIVE_UPDATE_MIN_INTERVAL_MS) {
+                            // 1. Check for newly started tool calls
+                            val newTool = latest.toolCalls.lastOrNull { it.id !in spokenToolIds }
+                            if (newTool != null) {
+                                spokenToolIds.add(newTool.id)
+                                lastSpokenAtMs = now
+                                onLiveUpdate(describeToolAction(newTool.type, newTool.name))
+                            } else {
+                                // 2. Stream new complete sentence/paragraph from assistant content
+                                val full = latest.content
+                                if (full.length > spokenContentLen + 35) {
+                                    val delta = full.substring(spokenContentLen)
+                                    val endIdx = delta.lastIndexOfAny(charArrayOf('.', '।', '!', '?', '\n'))
+                                    if (endIdx >= 25) {
+                                        val chunk = delta.substring(0, endIdx + 1)
+                                            .replace(Regex("```[\\s\\S]*?```"), " ")
+                                            .replace(Regex("\\s+"), " ")
+                                            .trim()
+                                        spokenContentLen += endIdx + 1
+                                        if (chunk.length >= 20) {
+                                            lastSpokenAtMs = now
+                                            onLiveUpdate(chunk.take(220))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (!running && latest != null && !latest.isStreaming && latest.content.isNotBlank()) {
+                        latest.content.trim()
+                    } else {
+                        null
+                    }
                 }.first { !it.isNullOrBlank() }
 
                 answer ?: "Antigem Agent কোনো উত্তর দেয়নি।"
@@ -99,6 +146,18 @@ object AntigemVoiceAgentBridge {
         } catch (e: Exception) {
             "Antigem Agent চালাতে সমস্যা হয়েছে: ${e.message ?: e.javaClass.simpleName}"
         }
+    }
+
+    private fun describeToolAction(type: ToolType, name: String): String = when (type) {
+        ToolType.BASH -> "টার্মিনালে কমান্ড চালাচ্ছি..."
+        ToolType.VIEW_FILE -> "ফাইল পড়ে দেখছি..."
+        ToolType.EDIT_FILE -> "কোড বা ফাইল এডিট করছি..."
+        ToolType.LIST_DIR, ToolType.FIND -> "প্রজেক্টের ফাইলগুলো চেক করছি..."
+        ToolType.GREP_SEARCH -> "কোডবেসে সার্চ করছি..."
+        ToolType.SEARCH_WEB, ToolType.READ_URL -> "ওয়েব থেকে তথ্য দেখছি..."
+        ToolType.GENERATE_IMAGE -> "ইমেজ তৈরি করছি..."
+        ToolType.MCP -> "টুল (${name.ifBlank { "MCP" }}) ব্যবহার করছি..."
+        else -> "পরবর্তী ধাপে কাজ করছি..."
     }
 
     /**
@@ -119,11 +178,9 @@ object AntigemVoiceAgentBridge {
                 )
             )
         }
-        // saveMcpServer persists the config and refreshes Antigem's MCP registry asynchronously.
         val registered = withTimeoutOrNull(15_000L) {
             vm.mcpServers.first { servers -> servers.any { it.name == "AI-Duber-Multimodal" } }
         }
         aiDuberMcpConfigured = registered != null
     }
-
 }

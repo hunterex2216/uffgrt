@@ -439,15 +439,96 @@ fun AgentCommandScreen(
 
                 var showAgentTerminalModal by remember { mutableStateOf(false) }
                 var showAntigravityWorkspaceSheet by remember { mutableStateOf(false) }
+                var workspaceInitialTab by remember { mutableIntStateOf(0) }
 
-                // Integrated Antigem Agent console: opens directly inside Archer AI's theme & workspace.
-                ArcherBeveledTopButton(
-                    label = "ANTIGEM AGENT ENGINE  •  REAL AGENTS",
-                    icon = Icons.Default.SmartToy,
-                    hasDoubleFrame = true,
-                    onClick = { showAntigravityWorkspaceSheet = true },
-                    modifier = Modifier.fillMaxWidth().testTag("hud_btn_antigem_agent_engine")
-                )
+                // Futuristic J.A.R.V.I.S. Agent Command Deck: live bridge status + 1-tap access to real Antigem modules
+                val agyConn by ai.antigem.data.remote.AgyBridgeService.instance.systemConnectionState.collectAsState()
+                val agyOnline = agyConn.isBridgeOnline || agyConn.isHubOnline
+                val statusAccent = if (agyOnline) Color(0xFF00E676) else Color(0xFF00E5FF)
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFF081412),
+                    border = BorderStroke(1.dp, statusAccent.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    workspaceInitialTab = 0
+                                    showAntigravityWorkspaceSheet = true
+                                }
+                                .testTag("hud_btn_antigem_agent_engine")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .background(statusAccent, CircleShape)
+                                )
+                                Text(
+                                    text = if (agyOnline) "J.A.R.V.I.S. AGENT CORE • ONLINE" else "J.A.R.V.I.S. AGENT CORE • STANDBY",
+                                    color = statusAccent,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace
+                                )
+                            }
+                            Text(
+                                text = "OPEN →",
+                                color = Color(0xFF8FE7FF),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontFamily = FontFamily.Monospace
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            listOf(
+                                "AGENT" to 0,
+                                "IDE" to 1,
+                                "FILES" to 2,
+                                "TERM" to 3,
+                                "WEB" to 4,
+                                "HUB" to 5
+                            ).forEach { (label, tabIdx) ->
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = Color(0xFF0E201D),
+                                    border = BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.30f)),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable {
+                                            workspaceInitialTab = tabIdx
+                                            showAntigravityWorkspaceSheet = true
+                                        }
+                                ) {
+                                    Text(
+                                        text = label,
+                                        color = Color(0xFFD8F7FF),
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = FontFamily.Monospace,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
 
                 // 3. Exact Neon-Green Rounded TRANSCRIPT Box right above the Center Globe (ARCHER on Left | YOU on Right)
                 ArcherTranscriptBox(
@@ -674,6 +755,7 @@ fun AgentCommandScreen(
                 if (showAntigravityWorkspaceSheet) {
                     AntigravityWorkspaceSheet(
                         geminiApiKey = geminiApiKey,
+                        initialTab = workspaceInitialTab,
                         isLiveVoiceActive = multimodalLiveState.isLiveActive,
                         isVoiceSpeaking = multimodalLiveState.isAgentSpeakingLive,
                         onToggleLiveVoice = requestOrToggleMultimodalLive,

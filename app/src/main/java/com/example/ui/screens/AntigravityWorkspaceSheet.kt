@@ -155,6 +155,7 @@ private val HudMuted = Color(0xFF8FA7CC)
 @Composable
 fun AntigravityWorkspaceSheet(
     geminiApiKey: String,
+    initialTab: Int = 0,
     isLiveVoiceActive: Boolean = false,
     isVoiceSpeaking: Boolean = false,
     onToggleLiveVoice: () -> Unit = {},
@@ -184,7 +185,7 @@ fun AntigravityWorkspaceSheet(
     val activeSessionId by AntigravitySessionStore.activeSessionId.collectAsState()
 
     // 0=Agent, 1=Editor, 2=Workspace(Files/Git/Notes/Run), 3=Shell, 4=Web, 5=Hub+
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab) }
     var workspaceSubTab by remember { mutableIntStateOf(0) }
     // Inside Hub+: 0=Account+Quota, 1=Mini-Apps, 2=Vault
     var hubSubTab by remember { mutableIntStateOf(0) }
