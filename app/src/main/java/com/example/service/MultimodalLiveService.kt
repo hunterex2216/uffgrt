@@ -1838,10 +1838,7 @@ class MultimodalLiveService(
                                         prompt = goal,
                                         onLiveUpdate = { liveChunk ->
                                             recordLiveToolExecution("Agent: ${liveChunk.take(50)}")
-                                            MultimodalAgentBridge.speakViaMultimodal(
-                                                message = liveChunk,
-                                                keepListeningOpen = true
-                                            )
+                                            MultimodalAgentBridge.speakViaMultimodal(liveChunk)
                                         }
                                     )
                                 }

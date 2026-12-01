@@ -43,7 +43,7 @@ object AntigemVoiceAgentBridge {
     suspend fun ask(
         context: Context,
         prompt: String,
-        onLiveUpdate: ((String) -> Unit)? = null
+        onLiveUpdate: (suspend (String) -> Unit)? = null
     ): String {
         val application = context.applicationContext as? Application
             ?: return "Antigem Agent চালু করা যায়নি: Android Application context পাওয়া যায়নি।"
@@ -109,7 +109,7 @@ object AntigemVoiceAgentBridge {
                             if (newTool != null) {
                                 spokenToolIds.add(newTool.id)
                                 lastSpokenAtMs = now
-                                onLiveUpdate(describeToolAction(newTool.type, newTool.name))
+                                onLiveUpdate(describeToolAction(newTool.toolType, newTool.name))
                             } else {
                                 // 2. Stream new complete sentence/paragraph from assistant content
                                 val full = latest.content

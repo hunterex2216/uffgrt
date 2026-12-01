@@ -439,7 +439,7 @@ fun AgentCommandScreen(
 
                 var showAgentTerminalModal by remember { mutableStateOf(false) }
                 var showAntigravityWorkspaceSheet by remember { mutableStateOf(false) }
-                var workspaceInitialTab by remember { mutableIntStateOf(0) }
+                var workspaceInitialTab by remember { mutableStateOf(0) }
 
                 // Futuristic J.A.R.V.I.S. Agent Command Deck: live bridge status + 1-tap access to real Antigem modules
                 val agyConn by ai.antigem.data.remote.AgyBridgeService.instance.systemConnectionState.collectAsState()

@@ -2904,10 +2904,7 @@ class OmniAgentViewModel(application: Application) : AndroidViewModel(applicatio
                     prompt = rawTrimmed,
                     onLiveUpdate = { liveChunk ->
                         _liveArcherReply.value = liveChunk
-                        com.example.service.MultimodalAgentBridge.speakViaMultimodal(
-                            message = liveChunk,
-                            keepListeningOpen = true
-                        )
+                        com.example.service.MultimodalAgentBridge.speakViaMultimodal(liveChunk)
                     }
                 )
                 _liveArcherReply.value = answer
