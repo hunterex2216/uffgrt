@@ -769,7 +769,7 @@ fun AntigravityAccountTab(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Antigravity sign-in uses Antigem's native agy OAuth flow (local on-device hub under com.aistudio.archerai.hudx9q or Remote PC callback forwarding). Optional provider keys stay encrypted in Android Keystore AES-256-GCM.",
+                text = "Antigravity sign-in uses Antigem's native agy OAuth flow (local on-device hub under ai.aiduber or Remote PC callback forwarding). Optional provider keys stay encrypted in Android Keystore AES-256-GCM.",
                 color = AuthMuted,
                 fontSize = 10.sp,
                 lineHeight = 14.sp,
