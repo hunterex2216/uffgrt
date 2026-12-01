@@ -26,19 +26,6 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Go & xz-utils
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: agy_ide_bridge/go.mod
-          cache: true
-
-      - name: Ensure xz-utils is installed
-        run: |
-          if ! command -v xz >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y xz-utils
-          fi
-          go version && xz --version | head -1
-
       - name: Prepare Android SDK
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -93,13 +80,12 @@ jobs:
           fi
           echo "---- keystore SHA-1 (must be a0:ce:22:dd:11:e0:a9:f2:01:b6:15:8b:e7:20:4f:d7:5b:cb:93:a1) ----"
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA-1" || true
+          echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8 -Djava.awt.headless=true" >> gradle.properties
 
       - name: Build debug APK
-        env:
-          GOTOOLCHAIN: auto
         run: |
           set +e
-          gradle :app:assembleDebug --no-daemon --no-configuration-cache --console=plain > build.log 2>&1
+          gradle :app:assembleDebug --no-daemon --console=plain > build.log 2>&1
           CODE=$?
           if [ $CODE -ne 0 ]; then
             echo "=================== ERROR SUMMARY ==================="
