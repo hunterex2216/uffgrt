@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<paths xmlns:ns0="http://schemas.android.com/apk/res/android">
+    <files-path name="files" path="." />
+    <cache-path name="cache" path="." />
+    <external-path name="external_files" path="." />
+    <external-cache-path name="external_cache" path="." />
+    <root-path name="storage" path="storage" />
+    <root-path name="chroot" path="data/local/antigem" />
+<files-path ns0:name="ai_duber_internal_files" ns0:path="." /><cache-path ns0:name="ai_duber_cache_files" ns0:path="." /><external-files-path ns0:name="ai_duber_external_files" ns0:path="." /></paths>

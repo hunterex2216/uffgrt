@@ -1,0 +1,9 @@
+{
+  "name": "AI-Duber",
+  "description": "AI-Duber is the unified Android multimodal voice assistant: Gemini Live handles real-time voice, camera and screen input/output; Antigem is embedded as the main agent engine for planning, coding, terminal, browser, Git and multi-step execution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API",
+    "INTEGRATED_ANTIGEM_AGENT_ENGINE"
+  ]
+}
