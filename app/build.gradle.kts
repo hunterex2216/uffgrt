@@ -14,7 +14,7 @@ android {
   compileSdk = 36
 
   defaultConfig {
-    applicationId = "ai.aiduber"
+    applicationId = "com.aistudio.archerai.hudx9q"
     minSdk = 24
     targetSdk = 36
     versionCode = 1

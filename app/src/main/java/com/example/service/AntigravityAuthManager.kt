@@ -8,6 +8,7 @@ import android.util.Base64
 import androidx.activity.result.IntentSenderRequest
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -188,7 +189,7 @@ object AntigravityAuthManager {
                     _state.update {
                         it.copy(
                             isSigningIn = false,
-                            errorMessage = "Google Sign-In failed: ${err.message ?: err.javaClass.simpleName}"
+                            errorMessage = formatPlayAuthError(appCtx, err)
                         )
                     }
                 }
@@ -236,7 +237,7 @@ object AntigravityAuthManager {
                 _state.update {
                     it.copy(
                         isSigningIn = false,
-                        errorMessage = "Google Sign-In authorization failed: ${err.message ?: err.javaClass.simpleName}"
+                        errorMessage = formatPlayAuthError(appCtx, err)
                     )
                 }
             }
@@ -610,5 +611,27 @@ object AntigravityAuthManager {
             }
             list
         }.getOrDefault(emptyList())
+    }
+
+    private fun formatPlayAuthError(context: Context, err: Throwable): String {
+        val code = (err as? ApiException)?.statusCode
+        val sha1 = runCatching {
+            val pm = context.packageManager
+            val sigs = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+                    .signingInfo?.apkContentsSigners
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_SIGNATURES).signatures
+            }
+            val cert = sigs?.firstOrNull()?.toByteArray() ?: return@runCatching "unknown"
+            java.security.MessageDigest.getInstance("SHA-1").digest(cert)
+                .joinToString(":") { "%02X".format(it) }
+        }.getOrDefault("unknown")
+
+        return when (code) {
+            10, 12500 -> "Google Play Sign-In rejected (code $code — SHA-1/OAuth client mismatch for ${context.packageName}, SHA-1: $sha1). Register this SHA-1 in Google Cloud Console or use Antigem native `agy` sign-in."
+            else -> "Google Sign-In failed${if (code != null) " (code $code)" else ""}: ${err.message ?: err.javaClass.simpleName}"
+        }
     }
 }

@@ -437,16 +437,15 @@ fun AgentCommandScreen(
                     )
                 }
 
-                // Integrated Antigem Agent console: same APK, opened only for provider / agent configuration.
+                var showAgentTerminalModal by remember { mutableStateOf(false) }
+                var showAntigravityWorkspaceSheet by remember { mutableStateOf(false) }
+
+                // Integrated Antigem Agent console: opens directly inside Archer AI's theme & workspace.
                 ArcherBeveledTopButton(
-                    label = "ANTIGEM AGENT ENGINE  •  CONFIGURE AGENTS",
+                    label = "ANTIGEM AGENT ENGINE  •  REAL AGENTS",
                     icon = Icons.Default.SmartToy,
                     hasDoubleFrame = true,
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(context, ai.antigem.MainActivity::class.java))
-                        }
-                    },
+                    onClick = { showAntigravityWorkspaceSheet = true },
                     modifier = Modifier.fillMaxWidth().testTag("hud_btn_antigem_agent_engine")
                 )
 
@@ -461,9 +460,6 @@ fun AgentCommandScreen(
                     onStopSpeech = onStopSpeaking,
                     onTapTranscript = { onOpenModal(JarvisNodeModal.CHAT_AND_MESSAGES) }
                 )
-
-                var showAgentTerminalModal by remember { mutableStateOf(false) }
-                var showAntigravityWorkspaceSheet by remember { mutableStateOf(false) }
 
                 // 4. CLASSIC CENTER STAGE (Middle of Screen): 4 Left Pill Nodes (MEMORY, CHAT, SOUL, SETTINGS) + Circuit Traces + 3D Particle Globe + KEY/STOP/Speaker
                 JarvisCircuitAndGlobeStage(

@@ -28,7 +28,7 @@ android {
 
 // Antigem's generated BuildConfig is namespaced independently from AI-Duber.
 android.defaultConfig {
-    buildConfigField("String", "APPLICATION_ID", "\"ai.aiduber\"")
+    buildConfigField("String", "APPLICATION_ID", "\"com.aistudio.archerai.hudx9q\"")
     buildConfigField("String", "VERSION_NAME", "\"2.0.5\"")
     buildConfigField("int", "VERSION_CODE", "149")
     buildConfigField("String", "TARGET_ABI", "\"arm64\"")

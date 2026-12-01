@@ -103,6 +103,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.service.AdbConnectionStatus
 import com.example.service.AgentChatMessage
+import com.example.service.AntigemIntegrationHost
 import com.example.service.AntigravityAdbBridge
 import com.example.service.AntigravityAuthManager
 import com.example.service.AntigravityGitEngine
@@ -182,8 +183,9 @@ fun AntigravityWorkspaceSheet(
     val sessions by AntigravitySessionStore.sessions.collectAsState()
     val activeSessionId by AntigravitySessionStore.activeSessionId.collectAsState()
 
-    // 0=Agent, 1=Editor, 2=Git, 3=Shell, 4=Web, 5=Hub+
+    // 0=Agent, 1=Editor, 2=Workspace(Files/Git/Notes/Run), 3=Shell, 4=Web, 5=Hub+
     var selectedTab by remember { mutableIntStateOf(0) }
+    var workspaceSubTab by remember { mutableIntStateOf(0) }
     // Inside Hub+: 0=Account+Quota, 1=Mini-Apps, 2=Vault
     var hubSubTab by remember { mutableIntStateOf(0) }
     var drawerSection by remember { mutableIntStateOf(1) } // 0=Sessions, 1=Explorer
@@ -193,7 +195,7 @@ fun AntigravityWorkspaceSheet(
     var taskInput by remember { mutableStateOf("") }
     var actionFeedback by remember { mutableStateOf("") }
 
-    val editorController = remember { IdeEditorController() }
+    val antigemChatVm = remember(context) { AntigemIntegrationHost.ensureInitialized(context) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val chatListState = rememberLazyListState()
     val rawLogListState = rememberLazyListState()
@@ -256,10 +258,8 @@ fun AntigravityWorkspaceSheet(
         selectedTab = 4
     }
 
-    val openInEditor: (String) -> Unit = { relPath ->
-        if (editorController.openFile(context, relPath)) {
-            selectedTab = 1
-        }
+    val openInEditor: (String) -> Unit = { _ ->
+        selectedTab = 1
         scope.launch { drawerState.close() }
     }
 
@@ -535,112 +535,114 @@ fun AntigravityWorkspaceSheet(
                 ) {
                     when (selectedTab) {
                         0 -> {
-                            AntigravityAgentConsoleView(
-                                chatMessages = chatMessages,
-                                consoleLines = consoleLines,
-                                isHubRunning = isHubRunning,
-                                isExternalMode = isExternalMode,
-                                isHubHealthy = isHubHealthy,
-                                isTaskRunning = isTaskRunning,
-                                isSignedIn = authState.isSignedIn,
-                                pendingApproval = pendingApproval,
-                                lastPreviewableHtmlPath = lastPreviewableHtmlPath,
-                                controlsExpanded = controlsExpanded,
-                                showRawLogs = showRawLogs,
-                                taskInput = taskInput,
-                                chatListState = chatListState,
-                                rawLogListState = rawLogListState,
-                                onToggleControls = { controlsExpanded = !controlsExpanded },
-                                onToggleRawLogs = { showRawLogs = !showRawLogs },
-                                onTaskInputChange = { taskInput = it },
-                                onDispatchTask = dispatchTask,
-                                onOpenInBrowser = openInBrowser,
-                                onOpenInEditor = openInEditor,
-                                onRevertDiff = { diff ->
-                                    val msg = AntigravityHubService.revertFileDiff(context, diff)
-                                    refreshWorkspaceFiles()
-                                    actionFeedback = msg
+                            ai.antigem.ui.chat.ChatScreen(
+                                viewModel = antigemChatVm,
+                                onNavigateToIde = { selectedTab = 1 },
+                                onNavigateToTerminal = { selectedTab = 3 },
+                                onNavigateToBrowser = { selectedTab = 4 },
+                                onNavigateToNotes = {
+                                    workspaceSubTab = 2
+                                    selectedTab = 2
                                 },
-                                onStartStopHub = {
-                                    if (isHubRunning) AntigravityHubService.stopHub(context)
-                                    else AntigravityHubService.startHub(context, isExternalMode, geminiApiKey)
-                                },
-                                onToggleExternalMode = {
-                                    AntigravityHubService.setExternalHubMode(context, !isExternalMode)
-                                },
-                                onNewSession = {
-                                    AntigravityHubService.startNewSession(context)
-                                    actionFeedback = "Started new agent session"
-                                },
-                                onOpenSessionsDrawer = {
-                                    drawerSection = 0
-                                    scope.launch { drawerState.open() }
-                                },
-                                onCopyText = { text ->
-                                    copyToClipboard(context, "Antigravity Output", text)
-                                    actionFeedback = "Copied to clipboard"
+                                onNavigateToFiles = {
+                                    workspaceSubTab = 0
+                                    selectedTab = 2
                                 }
                             )
                         }
 
                         1 -> {
-                            AntigravityMobileIdeTab(
-                                controller = editorController,
-                                files = workspaceFiles,
-                                onOpenDrawerExplorer = {
-                                    drawerSection = 1
-                                    scope.launch { drawerState.open() }
-                                },
-                                onRefreshFiles = refreshWorkspaceFiles,
-                                onOpenInBrowser = openInBrowser,
-                                onPinMiniApp = { path ->
-                                    val name = path.substringAfterLast('/').substringBeforeLast('.')
-                                        .replaceFirstChar { it.uppercase() }
-                                    val (ok, html) = AntigravityRuntimeManager.readWorkspaceFile(context, path)
-                                    if (ok) {
-                                        AntigravityMiniAppsManager.saveMiniApp(
-                                            context = context,
-                                            id = name.lowercase(Locale.ROOT),
-                                            name = name,
-                                            description = "Pinned from $path",
-                                            icon = "⚡",
-                                            accentHex = "#00E5FF",
-                                            htmlContent = html
-                                        )
-                                        actionFeedback = "Pinned '$name' as Mini-App"
-                                        hubSubTab = 1
-                                        selectedTab = 5
-                                    } else {
-                                        actionFeedback = "Unable to read $path for Mini-App"
-                                    }
-                                }
+                            ai.antigem.ui.ide.IdeScreen(
+                                viewModel = antigemChatVm,
+                                isVisible = selectedTab == 1,
+                                onNavigateToChat = { selectedTab = 0 },
+                                onNavigateToTerminal = { selectedTab = 3 },
+                                onNavigateToBrowser = { selectedTab = 4 }
                             )
                         }
 
                         2 -> {
-                            AntigravityGitClientTab(
-                                onOpenFileInEditor = openInEditor,
-                                onWorkspaceChanged = refreshWorkspaceFiles
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    HubSubTabChip(
+                                        label = "Files",
+                                        selected = workspaceSubTab == 0,
+                                        accent = ElectricCyan,
+                                        onClick = { workspaceSubTab = 0 },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    HubSubTabChip(
+                                        label = "Git",
+                                        selected = workspaceSubTab == 1,
+                                        accent = NeuralViolet,
+                                        onClick = { workspaceSubTab = 1 },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    HubSubTabChip(
+                                        label = "Notes",
+                                        selected = workspaceSubTab == 2,
+                                        accent = EmeraldSuccess,
+                                        onClick = { workspaceSubTab = 2 },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    HubSubTabChip(
+                                        label = "Run",
+                                        selected = workspaceSubTab == 3,
+                                        accent = AmberWarning,
+                                        onClick = { workspaceSubTab = 3 },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+
+                                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                    when (workspaceSubTab) {
+                                        0 -> ai.antigem.ui.files.FileExplorer(
+                                            stateKey = "archer_files",
+                                            isVisible = selectedTab == 2 && workspaceSubTab == 0,
+                                            onClose = { selectedTab = 0 },
+                                            onOpenedInIde = { selectedTab = 1 }
+                                        )
+                                        1 -> AntigravityGitClientTab(
+                                            onOpenFileInEditor = openInEditor,
+                                            onWorkspaceChanged = refreshWorkspaceFiles
+                                        )
+                                        2 -> ai.antigem.ui.notes.NotesScreen(
+                                            isVisible = selectedTab == 2 && workspaceSubTab == 2,
+                                            onClose = { selectedTab = 0 }
+                                        )
+                                        else -> ai.antigem.ui.run.RunScreen(
+                                            isVisible = selectedTab == 2 && workspaceSubTab == 3,
+                                            onClose = { selectedTab = 0 },
+                                            onSendToChat = { selectedTab = 0 }
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         3 -> {
-                            AntigravityTerminalTab(
-                                modifier = Modifier.padding(8.dp)
+                            ai.antigem.ui.components.LocalTerminalContent(
+                                onClose = { selectedTab = 0 },
+                                backgroundColor = ObsidianBackground,
+                                onOpenSettings = {
+                                    selectedTab = 0
+                                    antigemChatVm.requestSettingsSection("TERMINAL")
+                                }
                             )
                         }
 
                         4 -> {
-                            AntigravityBrowserTab(
-                                htmlFiles = htmlFilePaths,
-                                selectedHtmlPath = selectedPreviewPath,
-                                isHubRunning = isHubRunning,
-                                isExternalMode = isExternalMode,
-                                reloadNonce = previewReloadNonce,
-                                onSelectHtml = { selectedPreviewPath = it },
-                                onRefresh = refreshWorkspaceFiles,
-                                onStartHub = { AntigravityHubService.startHub(context, isExternalMode, geminiApiKey) },
-                                modifier = Modifier.padding(8.dp)
+                            ai.antigem.ui.browser.BrowserScreen(
+                                isVisible = selectedTab == 4,
+                                onClose = { selectedTab = 0 }
                             )
                         }
 
@@ -688,7 +690,9 @@ fun AntigravityWorkspaceSheet(
                                                 taskInput = "Create a sleek interactive HTML Mini-App in the workspace with clean neon styling"
                                             }
                                         )
-                                        else -> AntigravityPrivateSpaceTab()
+                                        else -> ai.antigem.ui.privatespace.PrivateSpaceScreen(
+                                            onClose = { hubSubTab = 0 }
+                                        )
                                     }
                                 }
                             }
@@ -726,13 +730,13 @@ fun AntigravityWorkspaceSheet(
                         label = "Editor",
                         selected = selectedTab == 1,
                         accent = ElectricCyan,
-                        badge = if (editorController.openTabs.isNotEmpty()) "${editorController.openTabs.size}" else "",
+                        badge = "",
                         onClick = { selectedTab = 1 },
                         modifier = Modifier.weight(1f).testTag("ide_nav_editor")
                     )
                     IdeBottomNavItem(
                         icon = Icons.Default.AccountTree,
-                        label = "Git",
+                        label = "Files",
                         selected = selectedTab == 2,
                         accent = NeuralViolet,
                         badge = if (gitPendingCount > 0) "$gitPendingCount" else "",
@@ -777,7 +781,7 @@ fun AntigravityWorkspaceSheet(
                 Row(modifier = Modifier.fillMaxSize().background(ObsidianBackground)) {
                     AntigravityIdeDrawerContent(
                         workspaceFiles = workspaceFiles,
-                        activeEditorPath = editorController.activeTabPath,
+                        activeEditorPath = "",
                         initialSection = drawerSection,
                         onSelectSession = { sid ->
                             AntigravityHubService.switchSession(context, sid)
@@ -806,7 +810,7 @@ fun AntigravityWorkspaceSheet(
                         ) {
                             AntigravityIdeDrawerContent(
                                 workspaceFiles = workspaceFiles,
-                                activeEditorPath = editorController.activeTabPath,
+                                activeEditorPath = "",
                                 initialSection = drawerSection,
                                 onSelectSession = { sid ->
                                     AntigravityHubService.switchSession(context, sid)

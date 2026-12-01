@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
         com.example.service.FloatingAvatarOverlayBus.init(this)
         com.example.service.FloatingAvatarOverlayBus.setAppSessionAlive(true)
         com.example.service.FloatingAvatarOverlayBus.setAppInForeground(true)
+        com.example.service.AntigemIntegrationHost.ensureInitialized(applicationContext)
 
         // STEP 1: Configure App Check with launch intent before any UI or Firebase operations
         configureAppCheck(this, intent)
