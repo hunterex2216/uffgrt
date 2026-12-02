@@ -10,25 +10,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val DarkColorScheme = darkColorScheme(
-    primary = ElectricCyan,
-    onPrimary = Color(0xFF002026),
-    primaryContainer = CyanContainer,
-    onPrimaryContainer = OnCyanContainer,
-    secondary = NeuralViolet,
-    onSecondary = Color(0xFF15003D),
-    secondaryContainer = VioletContainer,
-    onSecondaryContainer = OnVioletContainer,
-    tertiary = PulseRose,
-    onTertiary = Color(0xFF330016),
-    tertiaryContainer = RoseContainer,
-    onTertiaryContainer = OnRoseContainer,
+    primary = EmeraldSuccess,
+    onPrimary = Color(0xFF002010),
+    primaryContainer = Color(0xFF003B1D),
+    onPrimaryContainer = Color(0xFFB8FFD8),
+    secondary = ElectricCyan,
+    onSecondary = Color(0xFF002026),
+    secondaryContainer = CyanContainer,
+    onSecondaryContainer = OnCyanContainer,
+    tertiary = NeuralViolet,
+    onTertiary = Color(0xFF15003D),
+    tertiaryContainer = VioletContainer,
+    onTertiaryContainer = OnVioletContainer,
     background = ObsidianBackground,
-    onBackground = Color(0xFFEAF0FF),
+    onBackground = Color(0xFFE8FFF4),
     surface = ObsidianSurface,
-    onSurface = Color(0xFFEAF0FF),
+    onSurface = Color(0xFFE8FFF4),
     surfaceVariant = ObsidianSurfaceVariant,
-    onSurfaceVariant = Color(0xFFB0C0E0),
-    outline = Color(0xFF344568)
+    onSurfaceVariant = Color(0xFFA7D4BE),
+    outline = Color(0xFF1E4D38)
 )
 
 private val LightColorScheme = lightColorScheme(

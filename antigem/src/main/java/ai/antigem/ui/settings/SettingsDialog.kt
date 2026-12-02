@@ -142,7 +142,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     AGENT_MEMORY({ L.settings.dialog.agentMemoryHistory }, { L.settings.dialog.memoriesEveryAgentKeepsAcrossChats }),
     AGENT_HISTORY({ L.settings.dialog.savedChats }, { L.settings.dialog.theChatHistoryTheAgentsCan }),
     EGM({ L.settings.dialog.egmElephantGoldfish }, { L.settings.dialog.planADesignAndHaveFresh }),
-    JARVIS({ L.common.jarvis }, { L.settings.dialog.handsFreeVoiceControlOfThe }),
+    JARVIS({ "Multimodal Live API" }, { "Real-time Gemini Live voice, vision & two-way agent control" }),
     JARVIS_AGENT({ L.settings.dialog.jarvisAgent }, { L.settings.dialog.whichAgentAndModelJarvisTalks }),
     JARVIS_PERSONALITY({ L.settings.dialog.jarvisPersonalityYou }, { L.settings.dialog.howJarvisSpeaksAndWhatIt }),
     JARVIS_SETUP({ L.settings.dialog.jarvisSetup }, { L.settings.dialog.theJarvisMcpServerPermissionsAnd }),
@@ -798,11 +798,18 @@ fun SettingsDialog(
                     SettingsSection.AGENT_MEMORY -> AgentMemoryScreen(onOpenHistory = { currentSection = SettingsSection.AGENT_HISTORY })
                     SettingsSection.AGENT_HISTORY -> AgentHistoryScreen()
                     SettingsSection.STEM_RENDERING -> StemRenderingScreen()
-                    SettingsSection.JARVIS -> ai.antigem.ui.jarvis.JarvisSettingsScreen(
-                        cardBg = cardBg,
-                        cardBorder = cardBorder,
-                        onOpen = { page -> currentSection = SettingsSection.entries.first { it.jarvisPage == page } }
-                    )
+                    SettingsSection.JARVIS -> {
+                        val custom = ai.antigem.ui.jarvis.JarvisSettingsDelegate.customScreen
+                        if (custom != null) {
+                            custom(cardBg, cardBorder)
+                        } else {
+                            ai.antigem.ui.jarvis.JarvisSettingsScreen(
+                                cardBg = cardBg,
+                                cardBorder = cardBorder,
+                                onOpen = { page -> currentSection = SettingsSection.entries.first { it.jarvisPage == page } }
+                            )
+                        }
+                    }
                     SettingsSection.JARVIS_AGENT, SettingsSection.JARVIS_PERSONALITY, SettingsSection.JARVIS_SETUP,
                     SettingsSection.JARVIS_WAKE, SettingsSection.JARVIS_LISTEN, SettingsSection.JARVIS_VOICE,
                     SettingsSection.JARVIS_TASKS, SettingsSection.JARVIS_APPROVALS, SettingsSection.JARVIS_SCREEN,

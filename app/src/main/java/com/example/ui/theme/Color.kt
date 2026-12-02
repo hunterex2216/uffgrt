@@ -2,11 +2,11 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Cyber-Obsidian & Electric Cyan/Violet Palette for OmniAgent
-val ObsidianBackground = Color(0xFF080C18)
-val ObsidianSurface = Color(0xFF10172A)
-val ObsidianSurfaceVariant = Color(0xFF19233C)
-val ObsidianCard = Color(0xFF141D33)
+// Archer AI Cyber-Emerald & Neon Matrix Palette
+val ObsidianBackground = Color(0xFF030A07)
+val ObsidianSurface = Color(0xFF081412)
+val ObsidianSurfaceVariant = Color(0xFF0E201D)
+val ObsidianCard = Color(0xFF0B1915)
 
 val ElectricCyan = Color(0xFF00E5FF)
 val CyanContainer = Color(0xFF003844)

@@ -37,7 +37,13 @@ import ai.antigem.domain.model.McpServerSpec
 import kotlinx.coroutines.launch
 import ai.antigem.i18n.L
 
-private val JarvisCyan = Color(0xFF22D3EE)
+private val JarvisCyan = Color(0xFF00E676)
+
+/** Optional host composable (e.g. AI-Duber Multimodal Live API) replacing built-in Jarvis settings. */
+object JarvisSettingsDelegate {
+    @Volatile
+    var customScreen: (@Composable (cardBg: Color, cardBorder: Color) -> Unit)? = null
+}
 
 /** The sections of Settings → Jarvis: each opens on its own page (Settings → Jarvis → section). */
 enum class JarvisSettingsPage { AGENT, PERSONALITY, SETUP, WAKE, LISTEN, VOICE, TASKS, APPROVALS, SCREEN, CHAT }
