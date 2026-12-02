@@ -872,7 +872,15 @@ object JarvisController {
         _sendProgress.value = 0f
     }
 
+    /** Optional host delegate (e.g. AI-Duber Gemini Multimodal Live) replacing built-in Android STT when tapped. */
+    @Volatile
+    var multimodalStartDelegate: (() -> Unit)? = null
+
     fun startListening(initial: String = "", origin: Origin = Origin.BUTTON): Boolean {
+        multimodalStartDelegate?.let { delegate ->
+            delegate()
+            return true
+        }
         if (!JarvisPreferences.enabled.value) return false
         if (!JarvisPreferences.voiceAssistant.value) {
             showNotice(L.jarvis.controller.jarvisIsSetToChatOnly, "settings")

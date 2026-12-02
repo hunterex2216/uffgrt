@@ -49,6 +49,25 @@ object AntigemIntegrationHost {
                 runCatching { JarvisController.attach(app, chatVm) }
                 runCatching { ChatCompletionMonitor.start(app, chatVm) }
                 runCatching { MemorySync.start(chatVm) }
+                runCatching {
+                    ai.antigem.theme.ThemeManager.init(app)
+                    ai.antigem.data.jarvis.JarvisVoice.multimodalSpeakDelegate = { text ->
+                        MultimodalAgentBridge.speakViaMultimodal(text)
+                    }
+                    ai.antigem.data.jarvis.JarvisController.multimodalStartDelegate = {
+                        ioScope.launch {
+                            val reply = MultimodalAgentBridge.speakAndListenViaMultimodal("", timeoutMs = 20_000L)
+                            if (!reply.startsWith("TIMEOUT:") && !reply.startsWith("FALLBACK_") && reply.isNotBlank()) {
+                                val answer = AntigemVoiceAgentBridge.ask(
+                                    context = app,
+                                    prompt = reply,
+                                    onLiveUpdate = { chunk -> MultimodalAgentBridge.speakViaMultimodal(chunk) }
+                                )
+                                MultimodalAgentBridge.speakViaMultimodal(answer)
+                            }
+                        }
+                    }
+                }
                 runCatching { AntigemVoiceAgentBridge.startJarvisVoiceLoop(app, chatVm) }
             }
         }

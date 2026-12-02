@@ -64,6 +64,10 @@ object JarvisVoice {
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
+    /** Optional host delegate (e.g. AI-Duber Gemini Multimodal Live API) replacing local TTS when active. */
+    @Volatile
+    var multimodalSpeakDelegate: (suspend (String) -> Boolean)? = null
+
     private class Utterance(val text: String, val done: CompletableDeferred<Unit>)
 
     private val queue = Channel<Utterance>(Channel.UNLIMITED)
@@ -166,6 +170,10 @@ object JarvisVoice {
     // ------------------------------------------------------------------ playback
 
     private suspend fun playOne(text: String) {
+        val delegate = multimodalSpeakDelegate
+        if (delegate != null && runCatching { delegate(text) }.getOrDefault(false)) {
+            return
+        }
         requestFocus()
         for (chunk in chunks(text)) {
             val engine = JarvisPreferences.ttsEngine.value

@@ -309,7 +309,7 @@ object ThemeTokens {
 /** The themes that come with the app. */
 object BuiltInThemes {
     const val LIGHT_DEFAULT = "antigem_light"
-    const val DARK_DEFAULT = "forest"
+    const val DARK_DEFAULT = "archer_jarvis"
     /** The original AntiGem dark look (no longer the default; the id stays so a saved choice still finds it). */
     private const val ANTIGEM_DARK = "antigem_dark"
 
@@ -470,7 +470,11 @@ object BuiltInThemes {
                 0xFFFDF6E3, 0xFFFDF6E3, 0xFFFFFBEF, 0xFFEEE8D5, 0xFF073642, 0xFF586E75,
                 0xFF268BD2, 0xFF2AA198, 0xFF6C71C4, 0xFF859900, 0xFFB58900, 0xFFDC322F, 0xFF268BD2,
                 0xFF002B36, listOf(0xFF859900, 0xFFB58900, 0xFF2AA198, 0xFFD33682, 0xFF657B83, 0xFF268BD2, 0xFFCB4B16, 0xFF93A1A1)),
-            // dark: the same
+            // dark: Archer J.A.R.V.I.S. default + others
+            seeded("archer_jarvis", "Archer J.A.R.V.I.S.", "Cyber-Obsidian dark HUD with Electric Cyan and Neural Violet accents", true,
+                0xFF080C18, 0xFF10172A, 0xFF141D33, 0xFF19233C, 0xFFEAF0FF, 0xFF9FB2D6,
+                0xFF00E5FF, 0xFF8C62FF, 0xFFFF4D8D, 0xFF00E676, 0xFFFFB300, 0xFFFF4D8D, 0xFF00E5FF,
+                0xFF060A14, listOf(0xFF8C62FF, 0xFF00E5FF, 0xFF00E676, 0xFFFFB300, 0xFF5D7099, 0xFF38BDF8, 0xFFFF4D8D, 0xFFEAF0FF)),
             discord(),
             seeded("obsidian", L.theme.appTheme.obsidian, L.theme.appTheme.refinedDeepBlackWithLayeredSurfaces, true,
                 0xFF0D0E12, 0xFF0D0E12, 0xFF16181D, 0xFF1F2229, 0xFFECEDF0, 0xFF9297A3,

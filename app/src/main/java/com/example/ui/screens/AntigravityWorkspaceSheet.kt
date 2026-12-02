@@ -528,12 +528,13 @@ fun AntigravityWorkspaceSheet(
                     )
                 }
 
-                // 2. MAIN VIEWPORT CONTENT
+                // 2. MAIN VIEWPORT CONTENT (wrapped in Archer J.A.R.V.I.S. Theme for all :antigem screens)
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 ) {
+                    ai.antigem.theme.GeminiTheme(darkTheme = true) {
                     when (selectedTab) {
                         0 -> {
                             ai.antigem.ui.chat.ChatScreen(
@@ -698,6 +699,7 @@ fun AntigravityWorkspaceSheet(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
