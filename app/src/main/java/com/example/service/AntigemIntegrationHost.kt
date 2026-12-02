@@ -108,7 +108,7 @@ object AntigemIntegrationHost {
 @Composable
 private fun MultimodalLiveSettingsPanel(
     cardBg: Color,
-    cardBorder: Color
+    cardBorder: BorderStroke
 ) {
     val scope = rememberCoroutineScope()
     var statusJson by remember { mutableStateOf(MultimodalAgentBridge.getLiveStatusJson()) }

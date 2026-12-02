@@ -42,7 +42,7 @@ private val JarvisCyan = Color(0xFF00E676)
 /** Optional host composable (e.g. AI-Duber Multimodal Live API) replacing built-in Jarvis settings. */
 object JarvisSettingsDelegate {
     @Volatile
-    var customScreen: (@Composable (cardBg: Color, cardBorder: Color) -> Unit)? = null
+    var customScreen: (@Composable (cardBg: Color, cardBorder: BorderStroke) -> Unit)? = null
 }
 
 /** The sections of Settings → Jarvis: each opens on its own page (Settings → Jarvis → section). */
